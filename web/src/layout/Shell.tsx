@@ -18,6 +18,13 @@ import {
   IconHelp,
   IconHeartHandshake,
   IconAffiliate,
+  IconPackage,
+  IconShoppingCart,
+  IconMailForward,
+  IconForms,
+  IconSpeakerphone,
+  IconRoute,
+  IconReportAnalytics,
 } from '@tabler/icons-react'
 import { NavLink as RouterNavLink, Outlet, useNavigate } from 'react-router'
 import { companies, contacts, deals, fullName } from '../data/mock'
@@ -34,6 +41,7 @@ const nav: NavGroup[] = [
       { label: 'Companies', to: '/companies', icon: IconBuilding },
       { label: 'Customers', to: '/customers', icon: IconHeartHandshake, badge: 1 },
       { label: 'Activities', to: '/activities', icon: IconListCheck, badge: 4 },
+      { label: 'Reports', to: '/reports', icon: IconReportAnalytics },
     ],
   },
   {
@@ -43,12 +51,21 @@ const nav: NavGroup[] = [
       { label: 'Pipeline', to: '/pipeline', icon: IconColumns3 },
       { label: 'Partners', to: '/partners', icon: IconAffiliate },
       { label: 'Quotes', to: '/quotes', icon: IconFileDollar },
+      { label: 'Orders', to: '/orders', icon: IconShoppingCart, badge: 1 },
+      { label: 'Products', to: '/products', icon: IconPackage },
+      { label: 'Sequences', to: '/sequences', icon: IconMailForward },
       { label: 'Forecast', to: '/forecast', icon: IconChartBar },
     ],
   },
   {
     label: 'Marketing',
-    items: [{ label: 'Segments', to: '/segments', icon: IconFilter }],
+    items: [
+      { label: 'Segments', to: '/segments', icon: IconFilter },
+      { label: 'Forms', to: '/forms', icon: IconForms },
+      { label: 'Emails', to: '/emails', icon: IconMailForward },
+      { label: 'Campaigns', to: '/campaigns', icon: IconSpeakerphone },
+      { label: 'Journeys', to: '/journeys', icon: IconRoute },
+    ],
   },
 ]
 
@@ -59,7 +76,7 @@ function NavButton({ item, onClick }: { item: NavItem; onClick: () => void }) {
       {({ isActive }) => (
         <UnstyledButton
           component="span"
-          className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[14px] transition-colors ${
+          className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-[5px] text-[13.5px] transition-colors ${
             isActive ? 'bg-spruce-100/70 font-medium text-spruce-900' : 'text-ink/80 hover:bg-black/[0.04]'
           }`}
         >
@@ -167,7 +184,9 @@ export default function Shell() {
             </Menu.Target>
             <Menu.Dropdown>
               <Menu.Label>Gembit S. · Admin</Menu.Label>
-              <Menu.Item leftSection={<IconSettings size={16} />}>Settings</Menu.Item>
+              <Menu.Item leftSection={<IconSettings size={16} />} onClick={() => navigate('/settings')}>
+                Settings
+              </Menu.Item>
               <Menu.Item>Sign out</Menu.Item>
             </Menu.Dropdown>
           </Menu>
@@ -175,7 +194,7 @@ export default function Shell() {
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
-        <div className="flex h-full flex-col gap-5 pt-1">
+        <div className="flex h-full flex-col gap-3 overflow-y-auto pt-1">
           {nav.map((g) => (
             <div key={g.label}>
               <Text size="xs" c="dimmed" fw={500} px={10} mb={4}>
@@ -188,7 +207,10 @@ export default function Shell() {
               </div>
             </div>
           ))}
-          <div className="mt-auto rounded-md border border-line bg-white p-3">
+          <div className="mt-auto">
+            <NavButton item={{ label: 'Settings', to: '/settings', icon: IconSettings }} onClick={close} />
+          </div>
+          <div className="rounded-md border border-line bg-white p-3">
             <Group justify="space-between" mb={6}>
               <Text size="sm" fw={500}>
                 This week

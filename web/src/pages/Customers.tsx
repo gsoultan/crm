@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Badge, Button, Group, Paper, Select, Table, Text, Tabs, Tooltip, RingProgress, TextInput, type MantineColor } from '@mantine/core'
+import { Badge, Button, Group, Paper, Select, SegmentedControl, Table, Text, Tabs, Tooltip, RingProgress, TextInput, type MantineColor } from '@mantine/core'
 import { IconArrowDownRight, IconArrowUpRight, IconMinus, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useNavigate } from 'react-router'
 import { companyById, customers, daysSince, daysUntil, money, moneyShort, nextOrderDue, owners, referrals, type Customer } from '../data/mock'
@@ -90,6 +90,13 @@ export default function Customers() {
           </>
         }
       />
+
+      <Group gap="xs" mb="md">
+        <SegmentedControl size="xs" value="businesses" data={[{ value: 'businesses', label: `Businesses · ${customers.length}` }, { value: 'individuals', label: 'Individuals · 6' }]} onChange={(v) => v === 'individuals' && navigate('/customers/individuals')} />
+        <Text size="xs" c="dimmed">
+          Same Customers page, two kinds of account.
+        </Text>
+      </Group>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Revenue, last 12 months" value={money(revenue)} hint={`${Math.round(((revenue - prev) / prev) * 100) > 0 ? '+' : ''}${Math.round(((revenue - prev) / prev) * 100)}% vs prior year · ${customers.length} accounts`} tone="good" />

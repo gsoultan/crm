@@ -26,11 +26,23 @@ npm run build      # type-check + production build
 | Sales | `/pipeline` | Drag-and-drop Kanban board with weighted totals, table view, deal side panel |
 | Sales | `/quotes` | Quote list and editor: catalog lines, discounts, tax, totals |
 | Sales | `/forecast` | Won, commit and best case against quota, by month and by rep |
+| Sales | `/orders`, `/orders/:id` | Confirmed orders from Order confirmed to Paid: lines, delivery, invoice, payments as events; record a payment |
+| Sales | `/products` | Catalog with volume tiers, margin and lead time; price books per partner, region or industry |
+| Sales | `/sequences` | Rep follow-up cadences (email, call, task, LinkedIn) that stop on reply; enrolled people |
+| Core | `/customers/individuals` | B2C side of Customers: a person is the account, with orders, channel and consent |
+| Core | `/reports` | Dashboards built from blocks (number, bars, line, donut, funnel, table) and a report library |
 | Marketing | `/segments` | Segment list and rule builder with live match count and preview |
+| Marketing | `/forms` | Embedded, landing and popup forms: fields mapped to CRM fields, UTM capture, what a submission becomes |
+| Marketing | `/emails` | Email campaigns to a segment: A/B subject, schedule, opens, clicks, replies |
+| Marketing | `/campaigns` | Campaigns with budget and spend, leads and won revenue by first-touch, last-touch or linear attribution |
+| Marketing | `/journeys` | Automation: trigger, wait, branch, email, task, field update, with a goal that exits early |
+| Platform | `/settings` | Workspace (who you sell to), users and roles, teams, pipeline stages and rules, custom fields, integrations, import, plan |
 
 Press `⌘K` anywhere to search contacts, companies and deals.
 
 ## How it is put together
+
+- `src/data/mock.ts`, `src/data/mock2.ts` — sample data. `mock2` holds orders, catalog, marketing, sequences, reports, settings and B2C.
 
 - `src/theme.ts` — Mantine theme: spruce green primary, Instrument Sans, component defaults.
 - `src/index.css` — Tailwind 4 theme tokens and CSS layer order (`theme, base, mantine, components, utilities`) so Tailwind utilities win over Mantine styles.
@@ -49,3 +61,11 @@ Every open deal, contact and company carries one line: what happens next, when, 
 ## Pipeline
 
 One pipeline for every chance to get an order, whether it comes from a converted lead, an existing customer or a partner referral. Stages are product-sales stages: Inquiry → Quote sent → Negotiating → Order confirmed (or Lost with a reason). The card tag says what kind of opportunity it is (New account, Customer, via Partner); the stages never change. Leads are the inbox before the pipeline; converting a lead creates an Inquiry. Customers' requests and reorders are opened as Inquiries directly.
+
+## Orders and payments
+
+Order confirmed is the last pipeline stage. From there the order record takes over: Confirmed → Delivered → Invoiced → Paid. Delivery, invoices, payments and overdue reminders are system events on the order (synced from accounting when connected), not activities anyone logs. The customer record reads outstanding and overdue from these invoices.
+
+## B2B and B2C
+
+Settings → Workspace → "Who you sell to" switches between Businesses, Individuals or Both. With Both, Customers has two tabs: companies (with contacts, pipeline, quotes) and individuals (a person is the account; an order is the sale, no pipeline by default).

@@ -19,6 +19,16 @@ import Pipeline from './pages/Pipeline'
 import Quotes from './pages/Quotes'
 import Forecast from './pages/Forecast'
 import Segments from './pages/Segments'
+import Orders from './pages/Orders'
+import Products from './pages/Products'
+import Forms from './pages/Forms'
+import Emails from './pages/Emails'
+import Campaigns from './pages/Campaigns'
+import Journeys from './pages/Journeys'
+import Sequences from './pages/Sequences'
+import Reports from './pages/Reports'
+import Settings from './pages/Settings'
+import Individuals from './pages/Individuals'
 
 export default function App() {
   return (
@@ -43,6 +53,17 @@ export default function App() {
               <Route path="quotes" element={<Quotes />} />
               <Route path="forecast" element={<Forecast />} />
               <Route path="segments" element={<Segments />} />
+              <Route path="customers/individuals" element={<Individuals />} />
+              <Route path="orders" element={<Orders />} />
+              <Route path="orders/:id" element={<Orders />} />
+              <Route path="products" element={<Products />} />
+              <Route path="sequences" element={<Sequences />} />
+              <Route path="forms" element={<Forms />} />
+              <Route path="emails" element={<Emails />} />
+              <Route path="campaigns" element={<Campaigns />} />
+              <Route path="journeys" element={<Journeys />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="settings" element={<Settings />} />
             </Route>
           </Routes>
         </BrowserRouter>

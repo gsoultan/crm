@@ -16,7 +16,7 @@ export default function Quotes() {
     <>
       <PageHeader
         title="Quotes"
-        subtitle="Price a deal from the product catalog, send it as a PDF, and track when it is accepted."
+        subtitle="Price an opportunity from the catalog (products, services, project phases), send it as a PDF or proposal, and track when it is accepted."
         actions={<Button leftSection={<IconPlus size={16} />} onClick={() => setEditing({ ...seed[1], id: 'new', number: 'Q-2026-043', status: 'Draft', lines: [] })}>New quote</Button>}
       />
       <Paper>
@@ -121,7 +121,7 @@ function QuoteEditor({ quote, onBack }: { quote: Quote; onBack: () => void }) {
             <Table verticalSpacing="xs">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Product</Table.Th>
+                  <Table.Th>Item</Table.Th>
                   <Table.Th w={100} ta="right">
                     Unit price
                   </Table.Th>
@@ -174,7 +174,7 @@ function QuoteEditor({ quote, onBack }: { quote: Quote; onBack: () => void }) {
                 <Table.Tr>
                   <Table.Td colSpan={6}>
                     <Select
-                      placeholder={lines.length ? 'Add another product' : 'Add a product from the catalog'}
+                      placeholder={lines.length ? 'Add another item' : 'Add a product or service from the catalog'}
                       data={unused.map((p) => ({ value: p.id, label: `${p.name} · ${money(p.unitPrice)}` }))}
                       value={null}
                       onChange={(v) => v && setLines((ls) => [...ls, { productId: v, qty: 1, discount: 0 }])}

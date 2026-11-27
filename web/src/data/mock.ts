@@ -136,7 +136,7 @@ export type Stage = { id: string; name: string; probability: number; kind: 'open
 
 export const stages: Stage[] = [
   { id: 's1', name: 'Inquiry', probability: 20, kind: 'open', hint: 'Asked for products or pricing. Converted leads and customer requests both start here.' },
-  { id: 's2', name: 'Quote sent', probability: 50, kind: 'open', hint: 'A quote is with the buyer. Follow up until they decide.' },
+  { id: 's2', name: 'Quote sent', probability: 50, kind: 'open', hint: 'A quote or proposal is with the buyer. Follow up until they decide.' },
   { id: 's3', name: 'Negotiating', probability: 75, kind: 'open', hint: 'Price, quantity, terms or delivery being agreed. Revise the quote here.' },
   { id: 's5', name: 'Order confirmed', probability: 100, kind: 'won', hint: 'PO received. The order is created and the company shows under Customers.' },
 ]
@@ -152,21 +152,22 @@ export type Deal = {
   ownerId: string
   daysInStage: number
   health: 'on track' | 'at risk' | 'stalled'
+  offer?: 'Services' | 'Project' // products when absent
 }
 
 export const deals: Deal[] = [
-  { id: 'd1', name: 'Rotterdam hub rollout', companyId: 'c1', contactId: 'p1', amount: 62000, stageId: 's3', closeDate: '2026-11-28', ownerId: 'u1', daysInStage: 6, health: 'on track' },
+  { id: 'd1', name: 'Rotterdam hub rollout', companyId: 'c1', contactId: 'p1', amount: 62000, stageId: 's3', closeDate: '2026-11-28', ownerId: 'u1', daysInStage: 6, health: 'on track', offer: 'Project' },
   { id: 'd8', name: 'Driver app add-on', companyId: 'c1', contactId: 'p12', amount: 24000, stageId: 's1', closeDate: '2026-12-19', ownerId: 'u1', daysInStage: 12, health: 'on track' },
   { id: 'd2', name: 'Advisory team seats', companyId: 'c2', contactId: 'p2', amount: 24000, stageId: 's2', closeDate: '2026-12-05', ownerId: 'u2', daysInStage: 2, health: 'at risk' },
   { id: 'd3', name: 'Clinic network expansion', companyId: 'c3', contactId: 'p3', amount: 98000, stageId: 's3', closeDate: '2026-11-21', ownerId: 'u3', daysInStage: 9, health: 'on track' },
   { id: 'd9', name: 'Patient intake forms', companyId: 'c3', contactId: 'p11', amount: 26000, stageId: 's2', closeDate: '2027-01-15', ownerId: 'u3', daysInStage: 4, health: 'on track' },
   { id: 'd10', name: 'Finance integration', companyId: 'c3', contactId: 'p11', amount: 18000, stageId: 's1', closeDate: '2027-01-30', ownerId: 'u3', daysInStage: 21, health: 'stalled' },
-  { id: 'd4', name: 'Plant maintenance pilot', companyId: 'c4', contactId: 'p4', amount: 58000, stageId: 's2', closeDate: '2026-12-12', ownerId: 'u1', daysInStage: 18, health: 'stalled' },
+  { id: 'd4', name: 'Plant maintenance pilot', companyId: 'c4', contactId: 'p4', amount: 58000, stageId: 's2', closeDate: '2026-12-12', ownerId: 'u1', daysInStage: 18, health: 'stalled', offer: 'Services' },
   { id: 'd5', name: 'Agent onboarding', companyId: 'c5', contactId: 'p5', amount: 12500, stageId: 's1', closeDate: '2026-12-20', ownerId: 'u4', daysInStage: 7, health: 'on track' },
   { id: 'd6', name: 'Campus-wide licence', companyId: 'c7', contactId: 'p7', amount: 31000, stageId: 's2', closeDate: '2026-12-15', ownerId: 'u2', daysInStage: 5, health: 'on track' },
   { id: 'd7', name: 'FY27 platform agreement', companyId: 'c8', contactId: 'p8', amount: 75000, stageId: 's2', closeDate: '2026-12-22', ownerId: 'u4', daysInStage: 3, health: 'on track' },
   { id: 'd11', name: 'Reporting module', companyId: 'c8', contactId: 'p9', amount: 22000, stageId: 's1', closeDate: '2027-02-10', ownerId: 'u4', daysInStage: 10, health: 'at risk' },
-  { id: 'd14', name: 'Clinic rollout, 6 sites', companyId: 'c9', contactId: 'p13', amount: 34000, stageId: 's1', closeDate: '2027-01-20', ownerId: 'u3', daysInStage: 2, health: 'on track' },
+  { id: 'd14', name: 'Clinic rollout, 6 sites', offer: 'Project', companyId: 'c9', contactId: 'p13', amount: 34000, stageId: 's1', closeDate: '2027-01-20', ownerId: 'u3', daysInStage: 2, health: 'on track' },
   { id: 'd15', name: 'Sales ops platform', companyId: 'c10', contactId: 'p14', amount: 27000, stageId: 's2', closeDate: '2026-12-18', ownerId: 'u4', daysInStage: 5, health: 'on track' },
   { id: 'd12', name: 'Q3 fleet telematics', companyId: 'c1', contactId: 'p1', amount: 44000, stageId: 's5', closeDate: '2026-10-28', ownerId: 'u1', daysInStage: 12, health: 'on track' },
   { id: 'd13', name: 'Pharmacy module', companyId: 'c3', contactId: 'p3', amount: 36000, stageId: 's5', closeDate: '2026-10-15', ownerId: 'u3', daysInStage: 25, health: 'on track' },
@@ -197,14 +198,20 @@ export const leads: Lead[] = [
   { id: 'l8', name: 'Fatima Al-Sayed', company: 'Gulf Harbor Trading', email: 'fatima@gulfharbor.ae', source: 'Partner', status: 'Qualified', score: 81, ownerId: 'u2', createdAt: '2026-11-04T16:45:00', fit: 46, engagement: 35 },
 ]
 
-export type Product = { id: string; sku: string; name: string; unitPrice: number; unit: string }
+export type ProductKind = 'Product' | 'Service'
+export type Billing = 'One-off' | 'Recurring'
+export type Product = { id: string; sku: string; name: string; unitPrice: number; unit: string; kind: ProductKind; billing: Billing }
 
 export const products: Product[] = [
-  { id: 'pr1', sku: 'CRM-SEAT', name: 'Platform seat, annual', unitPrice: 540, unit: 'seat' },
-  { id: 'pr2', sku: 'CRM-ONB', name: 'Onboarding and data migration', unitPrice: 4500, unit: 'project' },
-  { id: 'pr3', sku: 'CRM-SUP-P', name: 'Priority support', unitPrice: 2400, unit: 'year' },
-  { id: 'pr4', sku: 'CRM-API', name: 'API access add-on', unitPrice: 1800, unit: 'year' },
-  { id: 'pr5', sku: 'CRM-TRN', name: 'Team training day', unitPrice: 1200, unit: 'day' },
+  { id: 'pr1', sku: 'CRM-SEAT', name: 'Platform seat, annual', unitPrice: 540, unit: 'seat', kind: 'Product', billing: 'Recurring' },
+  { id: 'pr2', sku: 'CRM-ONB', name: 'Onboarding and data migration', unitPrice: 4500, unit: 'project', kind: 'Service', billing: 'One-off' },
+  { id: 'pr3', sku: 'CRM-SUP-P', name: 'Priority support', unitPrice: 2400, unit: 'year', kind: 'Service', billing: 'Recurring' },
+  { id: 'pr4', sku: 'CRM-API', name: 'API access add-on', unitPrice: 1800, unit: 'year', kind: 'Product', billing: 'Recurring' },
+  { id: 'pr5', sku: 'CRM-TRN', name: 'Team training day', unitPrice: 1200, unit: 'day', kind: 'Service', billing: 'One-off' },
+  { id: 'pr6', sku: 'HW-SCAN', name: 'Handheld barcode scanner', unitPrice: 320, unit: 'unit', kind: 'Product', billing: 'One-off' },
+  { id: 'pr7', sku: 'SVC-INST', name: 'On-site installation', unitPrice: 1500, unit: 'site', kind: 'Service', billing: 'One-off' },
+  { id: 'pr8', sku: 'SVC-RET', name: 'Managed service retainer', unitPrice: 900, unit: 'month', kind: 'Service', billing: 'Recurring' },
+  { id: 'pr9', sku: 'SVC-HR', name: 'Consulting, hourly', unitPrice: 150, unit: 'hour', kind: 'Service', billing: 'One-off' },
 ]
 
 export type QuoteLine = { productId: string; qty: number; discount: number }
@@ -341,6 +348,10 @@ export const orders: Order[] = [
   { id: 'o12', number: 'SO-2026-120', customerId: 'cu3', date: '2026-11-02', amount: 22000, status: 'Invoiced', items: 'Training and 10 extra licences' },
   { id: 'o13', number: 'SO-2026-101', customerId: 'cu5', date: '2026-09-02', amount: 14500, status: 'Delivered', items: '15 licences and implementation' },
   { id: 'o14', number: 'SO-2026-079', customerId: 'cu6', date: '2026-07-09', amount: 6400, status: 'Paid', items: '12 licences, 6-month' },
+  { id: 'o15', number: 'SO-2026-123', customerId: 'cu3', date: '2026-11-06', amount: 9300, status: 'Confirmed', items: 'Installation at 3 sites and 24 consulting hours' },
+  { id: 'o16', number: 'SO-2026-115', customerId: 'cu1', date: '2026-10-20', amount: 10800, status: 'Invoiced', items: 'Managed service retainer, 12 months' },
+  { id: 'o17', number: 'SO-2026-110', customerId: 'cu2', date: '2026-10-10', amount: 86000, status: 'Invoiced', items: 'Warehouse system rollout, Rotterdam hub (project)' },
+  { id: 'o18', number: 'SO-2026-104', customerId: 'cu1', date: '2026-09-22', amount: 42000, status: 'Invoiced', items: 'Patient intake digitisation, 3 clinics (project)' },
 ]
 
 export type Invoice = { id: string; number: string; customerId: string; orderId: string; issuedAt: string; dueAt: string; amount: number; status: 'Paid' | 'Open' | 'Overdue' }
@@ -353,6 +364,9 @@ export const invoices: Invoice[] = [
   { id: 'i5', number: 'INV-2026-251', customerId: 'cu1', orderId: 'o7', issuedAt: '2026-08-03', dueAt: '2026-09-02', amount: 86400, status: 'Paid' },
   { id: 'i6', number: 'INV-2026-224', customerId: 'cu4', orderId: 'o10', issuedAt: '2026-06-19', dueAt: '2026-07-19', amount: 18500, status: 'Overdue' },
   { id: 'i7', number: 'INV-2026-305', customerId: 'cu3', orderId: 'o12', issuedAt: '2026-11-03', dueAt: '2026-12-03', amount: 22000, status: 'Open' },
+  { id: 'i8', number: 'INV-2026-300', customerId: 'cu2', orderId: 'o17', issuedAt: '2026-11-01', dueAt: '2026-12-01', amount: 21500, status: 'Paid' },
+  { id: 'i9', number: 'INV-2026-299', customerId: 'cu1', orderId: 'o16', issuedAt: '2026-11-01', dueAt: '2026-11-15', amount: 900, status: 'Paid' },
+  { id: 'i10', number: 'INV-2026-288', customerId: 'cu1', orderId: 'o18', issuedAt: '2026-10-02', dueAt: '2026-11-01', amount: 12000, status: 'Paid' },
 ]
 
 export type Agreement = { id: string; customerId: string; name: string; terms: string; validUntil: string }

@@ -29,6 +29,7 @@ import Sequences from './pages/Sequences'
 import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import Individuals from './pages/Individuals'
+import Projects from './pages/Projects'
 
 export default function App() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="customers/individuals" element={<Individuals />} />
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Orders />} />
+              <Route path="projects" element={<Projects />} />
               <Route path="products" element={<Products />} />
               <Route path="sequences" element={<Sequences />} />
               <Route path="forms" element={<Forms />} />

@@ -111,6 +111,17 @@ function Workspace() {
           {sellTo === 'both' && 'Companies and Individuals are both account types. An order belongs to one or the other; the Customers page shows them in separate tabs.'}
         </Text>
       </Section>
+      <Section title="What you sell" hint="Tick all that apply. Items in the catalog carry their own kind; this only decides which views and wording show up.">
+        <Stack gap={8}>
+          <Switch label="Products: goods with stock, delivery and reorder rhythm" defaultChecked />
+          <Switch label="Services: work by the hour, day or site, with milestones and hours logged on the order" defaultChecked />
+          <Switch label="Retainers and subscriptions: recurring billing with a renewal that opens an inquiry" defaultChecked />
+          <Switch label="Projects: scoped engagements with phases, milestone billing, budget hours and change orders (adds the Projects view)" defaultChecked />
+        </Stack>
+        <Text size="sm" c="dimmed" mt="sm">
+          Wording follows: "Quote" becomes "Proposal" on project opportunities, "Delivered" becomes "Completed" on service orders. The pipeline stays the same for all of them.
+        </Text>
+      </Section>
       <Section title="Defaults">
         <Stack gap={8}>
           <Switch label="Every open opportunity must have a next step (shows amber when missing)" defaultChecked />
@@ -290,6 +301,13 @@ function PipelineSettings() {
               Lost
             </Badge>
           </div>
+        </Stack>
+      </Section>
+      <Section title="Optional stages" hint="Off by default. Turn one on when the team genuinely needs it; every extra stage is another place for opportunities to sit.">
+        <Stack gap={8}>
+          <Switch label="Scoping, between Inquiry and Quote sent: for projects that need a discovery visit before pricing" />
+          <Switch label="Presented, between Quote sent and Negotiating: demo or presentation done, waiting for a reaction" />
+          <Switch label="PO pending, between Negotiating and Order confirmed: verbally agreed, paperwork in progress" />
         </Stack>
       </Section>
       <Section title="Lost reasons" action={<Button size="xs" variant="subtle" leftSection={<IconPlus size={14} />}>Add reason</Button>}>

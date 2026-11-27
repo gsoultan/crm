@@ -27,7 +27,8 @@ npm run build      # type-check + production build
 | Sales | `/quotes` | Quote list and editor: catalog lines, discounts, tax, totals |
 | Sales | `/forecast` | Won, commit and best case against quota, by month and by rep |
 | Sales | `/orders`, `/orders/:id` | Confirmed orders from Order confirmed to Paid: lines, delivery, invoice, payments as events; record a payment |
-| Sales | `/products` | Catalog with volume tiers, margin and lead time; price books per partner, region or industry |
+| Sales | `/projects` | Portfolio of project orders: phases, hours against budget, billed vs value, next milestone, health |
+| Sales | `/products` | Catalog of products and services (kind, billing, unit, stock or booking lead time), volume tiers, margin; price books per partner, region or industry |
 | Sales | `/sequences` | Rep follow-up cadences (email, call, task, LinkedIn) that stop on reply; enrolled people |
 | Core | `/customers/individuals` | B2C side of Customers: a person is the account, with orders, channel and consent |
 | Core | `/reports` | Dashboards built from blocks (number, bars, line, donut, funnel, table) and a report library |
@@ -62,9 +63,19 @@ Every open deal, contact and company carries one line: what happens next, when, 
 
 One pipeline for every chance to get an order, whether it comes from a converted lead, an existing customer or a partner referral. Stages are product-sales stages: Inquiry → Quote sent → Negotiating → Order confirmed (or Lost with a reason). The card tag says what kind of opportunity it is (New account, Customer, via Partner); the stages never change. Leads are the inbox before the pipeline; converting a lead creates an Inquiry. Customers' requests and reorders are opened as Inquiries directly.
 
+## Products, services and projects
+
+One pipeline sells all three. The difference lives in the catalog and on the order:
+
+- **Product** lines are goods: stock, delivery date, reorder rhythm on the customer.
+- **Service** lines are work: priced per hour, day, site or month; the order carries milestones (tasks for the engineer) and hours logged against what was sold. Recurring services carry a billing schedule and open a renewal inquiry before the term ends.
+- **Project** orders are scoped engagements: phases with dates, milestone billing on sign-off, budget hours vs logged, change orders (small quotes on the order). `/projects` is the view across all of them.
+
+Settings → Pipeline offers optional stages (Scoping, Presented, PO pending) for teams that need them; the default pipeline stays Inquiry → Quote sent → Negotiating → Order confirmed.
+
 ## Orders and payments
 
-Order confirmed is the last pipeline stage. From there the order record takes over: Confirmed → Delivered → Invoiced → Paid. Delivery, invoices, payments and overdue reminders are system events on the order (synced from accounting when connected), not activities anyone logs. The customer record reads outstanding and overdue from these invoices.
+Order confirmed is the last pipeline stage. From there the order record takes over: Confirmed → Delivered (or Completed for work) → Invoiced → Paid. Delivery, invoices, payments and overdue reminders are system events on the order (synced from accounting when connected), not activities anyone logs. The customer record reads outstanding and overdue from these invoices.
 
 ## B2B and B2C
 

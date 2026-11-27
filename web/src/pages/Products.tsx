@@ -6,21 +6,21 @@ import { money, productById, products } from '../data/mock'
 import { catalog, priceBooks, type CatalogItem } from '../data/mock2'
 import { Field, PageHeader, Stat } from '../components/ui'
 
-const catColor: Record<CatalogItem['category'], MantineColor> = { Licences: 'spruce', Services: 'indigo', Support: 'teal', 'Add-ons': 'grape' }
+const catColor: Record<CatalogItem['category'], MantineColor> = { Licences: 'spruce', Services: 'indigo', Support: 'teal', 'Add-ons': 'grape', Hardware: 'orange' }
 
 export default function Products() {
   const [tab, setTab] = useState<string | null>('catalog')
   const [selected, setSelected] = useState<CatalogItem | null>(null)
   const [adding, setAdding] = useState(false)
   const [cat, setCat] = useState('all')
-  const rows = catalog.filter((c) => cat === 'all' || c.category === cat)
+  const rows = catalog.filter((c) => cat === 'all' || (cat === 'Products' ? productById(c.productId).kind === 'Product' : cat === 'Services' ? productById(c.productId).kind === 'Service' : cat === 'Recurring' ? productById(c.productId).billing === 'Recurring' : c.category === cat))
   const revenue = catalog.reduce((s, c) => s + c.sold12m * c.tiers[0].price, 0)
 
   return (
     <>
       <PageHeader
         title="Products"
-        subtitle="What you sell, at what price, for whom. Quotes, inquiries and orders all pick from here."
+        subtitle="What you sell: goods, work by the hour or day, retainers, project phases. One catalog, each item says how it is delivered and billed."
         actions={
           <>
             <Button variant="default" leftSection={<IconUpload size={16} />}>
@@ -34,7 +34,7 @@ export default function Products() {
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Stat label="Active products" value={String(catalog.filter((c) => c.active).length)} hint={`${priceBooks.length} price books`} />
+        <Stat label="Catalog items" value={String(catalog.filter((c) => c.active).length)} hint={`${catalog.filter((c) => productById(c.productId).kind === 'Product').length} products · ${catalog.filter((c) => productById(c.productId).kind === 'Service').length} services · ${priceBooks.length} price books`} />
         <Stat label="Revenue 12 months" value={money(revenue)} hint="At list price, before discounts" />
         <Stat label="Average discount given" value="7.4%" hint="Across quotes sent this year" tone="warn" />
       </div>
@@ -51,7 +51,7 @@ export default function Products() {
               </Tabs.Tab>
             </Tabs.List>
           </Tabs>
-          {tab === 'catalog' && <SegmentedControl size="xs" value={cat} onChange={setCat} data={[{ value: 'all', label: 'All' }, 'Licences', 'Services', 'Support', 'Add-ons']} />}
+          {tab === 'catalog' && <SegmentedControl size="xs" value={cat} onChange={setCat} data={[{ value: 'all', label: 'All' }, 'Products', 'Services', 'Recurring']} />}
         </Group>
 
         {tab === 'catalog' ? (
@@ -59,12 +59,12 @@ export default function Products() {
             <Table highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Product</Table.Th>
-                  <Table.Th>Category</Table.Th>
+                  <Table.Th>Item</Table.Th>
+                  <Table.Th>Kind</Table.Th>
                   <Table.Th ta="right">List price</Table.Th>
                   <Table.Th>Volume pricing</Table.Th>
                   <Table.Th ta="right">Margin</Table.Th>
-                  <Table.Th>Lead time</Table.Th>
+                  <Table.Th>Stock or lead time</Table.Th>
                   <Table.Th ta="right">Sold 12m</Table.Th>
                   <Table.Th>Status</Table.Th>
                 </Table.Tr>
@@ -84,9 +84,19 @@ export default function Products() {
                         </Text>
                       </Table.Td>
                       <Table.Td>
-                        <Badge color={catColor[c.category]} variant="light">
+                        <Group gap={4} wrap="nowrap">
+                          <Badge color={p.kind === 'Product' ? 'spruce' : 'indigo'} variant="light">
+                            {p.kind}
+                          </Badge>
+                          {p.billing === 'Recurring' && (
+                            <Badge color="gray" variant="outline" styles={{ root: { borderColor: '#e3e8e6', color: '#5d6b72', fontWeight: 400 } }}>
+                              Recurring
+                            </Badge>
+                          )}
+                        </Group>
+                        <Text size="xs" c="dimmed" mt={2}>
                           {c.category}
-                        </Badge>
+                        </Text>
                       </Table.Td>
                       <Table.Td ta="right">
                         <Text size="sm" fw={500} className="tabular">
@@ -117,9 +127,15 @@ export default function Products() {
                         </Text>
                       </Table.Td>
                       <Table.Td>
-                        <Text size="sm" c="dimmed">
-                          {c.leadTimeDays === 1 ? 'Same day' : `${c.leadTimeDays} days`}
-                        </Text>
+                        {c.stock != null ? (
+                          <Text size="sm" c={c.stock < 20 ? 'amber' : undefined} className="tabular">
+                            {c.stock} in stock
+                          </Text>
+                        ) : (
+                          <Text size="sm" c="dimmed">
+                            {p.kind === 'Service' ? (c.leadTimeDays === 1 ? 'Schedule any day' : `Book ${c.leadTimeDays} days ahead`) : c.leadTimeDays === 1 ? 'Same day' : `${c.leadTimeDays} days`}
+                          </Text>
+                        )}
                       </Table.Td>
                       <Table.Td ta="right" className="tabular">
                         {c.sold12m.toLocaleString()}
@@ -213,9 +229,13 @@ function ProductPanel({ item }: { item: CatalogItem }) {
       </Group>
       <Text size="sm">{item.description}</Text>
       <DataList>
-        <Field label="Unit">{p.unit}</Field>
+        <Field label="Kind">
+          {p.kind} · {p.billing.toLowerCase()}
+        </Field>
+        <Field label="Priced per">{p.unit}</Field>
         <Field label="Cost">{money(item.cost)}</Field>
-        <Field label="Lead time">{item.leadTimeDays === 1 ? 'Same day' : `${item.leadTimeDays} days`}</Field>
+        {item.stock != null ? <Field label="Stock">{item.stock} units · reorder at 20</Field> : <Field label={p.kind === 'Service' ? 'Booking' : 'Lead time'}>{item.leadTimeDays === 1 ? 'Any day' : `${item.leadTimeDays} days ahead`}</Field>}
+        {p.kind === 'Service' && <Field label="Delivered as">{p.billing === 'Recurring' ? 'Ongoing service with a billing schedule' : p.unit === 'hour' ? 'Hours logged against the order' : 'Milestone on the order, done by the assigned engineer'}</Field>}
         <Field label="Sold 12 months">{item.sold12m.toLocaleString()}</Field>
       </DataList>
       <div>
@@ -276,14 +296,24 @@ function NewProduct({ onDone }: { onDone: () => void }) {
   return (
     <Stack gap="sm">
       <TextInput label="Name" placeholder="Platform seat, annual" data-autofocus />
+      <div>
+        <Text size="sm" fw={500} mb={4}>
+          Kind
+        </Text>
+        <SegmentedControl fullWidth size="xs" data={[{ value: 'product', label: 'Product (goods)' }, { value: 'service', label: 'Service (work)' }]} defaultValue="product" />
+        <Text size="xs" c="dimmed" mt={4}>
+          Products are delivered and can hold stock. Services are scheduled, done by people, and can log hours.
+        </Text>
+      </div>
       <Group grow>
         <TextInput label="SKU" placeholder="CRM-SEAT" />
-        <Select label="Category" data={['Licences', 'Services', 'Support', 'Add-ons']} defaultValue="Licences" />
+        <Select label="Category" data={['Licences', 'Services', 'Support', 'Add-ons', 'Hardware']} defaultValue="Licences" />
+        <Select label="Billing" data={['One-off', 'Recurring']} defaultValue="One-off" />
       </Group>
       <Textarea label="Description" placeholder="What the buyer gets. Shows on the quote." autosize minRows={2} />
       <Group grow>
         <NumberInput label="List price" prefix="$ " thousandSeparator placeholder="540" />
-        <TextInput label="Per" placeholder="seat" />
+        <Select label="Per" data={['unit', 'seat', 'hour', 'day', 'site', 'month', 'year', 'project']} defaultValue="unit" />
         <NumberInput label="Cost" prefix="$ " thousandSeparator placeholder="180" />
       </Group>
       <Group grow>

@@ -28,6 +28,13 @@ export function KindBadge({ deal, size = 'xs' }: { deal: Deal; size?: 'xs' | 'sm
           {customer ? 'Customer' : 'New account'}
         </Badge>
       </Tooltip>
+      {deal.offer && (
+        <Tooltip label={deal.offer === 'Project' ? 'A scoped engagement: proposal and SOW instead of a quote; the order will carry phases and milestone billing' : 'Work rather than goods: priced per hour, day or site; the order will carry milestones'} openDelay={400} w={260} multiline>
+          <Badge size={size} variant="light" color={deal.offer === 'Project' ? 'grape' : 'indigo'}>
+            {deal.offer}
+          </Badge>
+        </Tooltip>
+      )}
       {partner && (
         <Tooltip label={`Referred by ${partnerCo?.name} · ${partner.commissionRate}% commission on the order`} openDelay={400}>
           <Badge size={size} variant="light" color="grape" leftSection={<IconAffiliate size={10} />}>

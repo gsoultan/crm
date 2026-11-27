@@ -39,6 +39,8 @@ export function NewInquiryDrawer({ opened, onClose, companyId: preset }: { opene
   const [nextStep, setNextStep] = useState(customerByCompany(preset) ? 'Confirm quantities against their usual order' : 'Call to confirm quantities and delivery date')
   const [due, setDue] = useState<string | null>('2026-11-10')
   const [quoteNow, setQuoteNow] = useState(false)
+  const [sale, setSale] = useState<'products' | 'services' | 'project'>('products')
+  const [scopingVisit, setScopingVisit] = useState(false)
 
   const co = companyById(companyId)
   const cu = customerByCompany(companyId)
@@ -70,7 +72,7 @@ export function NewInquiryDrawer({ opened, onClose, companyId: preset }: { opene
     <Drawer opened={opened} onClose={onClose} position="right" size="lg" title="New inquiry" padding="lg">
       <Stack gap="md">
         <Text size="sm" c="dimmed">
-          Someone wants to buy something. This puts it on the pipeline at Inquiry and plans the first step.
+          Someone wants to buy something: goods, work, or a whole project. This puts it on the pipeline at Inquiry and plans the first step.
         </Text>
 
         <div>
@@ -145,17 +147,45 @@ export function NewInquiryDrawer({ opened, onClose, companyId: preset }: { opene
             </Text>
           </Group>
           <Stack gap={6}>
+            <SegmentedControl
+              size="xs"
+              value={sale}
+              onChange={(v) => {
+                const k = v as typeof sale
+                setSale(k)
+                if (k === 'project') setNextStep('Book a scoping call and agree the brief')
+                else if (k === 'services') setNextStep('Confirm scope, dates and who is on site')
+                else if (!cu) setNextStep('Call to confirm quantities and delivery date')
+              }}
+              data={[
+                { value: 'products', label: 'Products' },
+                { value: 'services', label: 'Services' },
+                { value: 'project', label: 'Project' },
+              ]}
+            />
+            {sale === 'project' && (
+              <div className="rounded-md border border-grape-200 bg-grape-50/50 px-3 py-2">
+                <Textarea variant="unstyled" size="sm" placeholder="Brief: what they want to achieve, where, by when, rough budget if they said one" autosize minRows={2} />
+                <Group gap="md" mt={4}>
+                  <NumberInput size="xs" w={160} placeholder="Budget they mentioned" prefix="$ " thousandSeparator hideControls />
+                  <Switch size="xs" label="Needs a scoping visit before we can price" checked={scopingVisit} onChange={(e) => setScopingVisit(e.currentTarget.checked)} />
+                </Group>
+                <Text size="xs" c="dimmed" mt={6}>
+                  Lines below are optional for a project. The proposal and SOW make it exact; once confirmed, the order carries the phases.
+                </Text>
+              </div>
+            )}
             {lines.map((l, i) => (
               <Group key={i} gap="xs" wrap="nowrap" align="flex-end">
                 <Select
                   className="flex-1"
                   placeholder="Product"
                   searchable
-                  data={products.map((p) => ({ value: p.id, label: `${p.name} · ${money(p.unitPrice)} / ${p.unit}` }))}
+                  data={products.filter((p) => sale === 'project' || (sale === 'services' ? p.kind === 'Service' : true)).map((p) => ({ value: p.id, label: `${p.kind === 'Service' ? '◦ ' : ''}${p.name} · ${money(p.unitPrice)} / ${p.unit}` }))}
                   value={l.productId}
                   onChange={(v) => update(i, { productId: v })}
                 />
-                <NumberInput w={90} min={1} value={l.qty} onChange={(v) => update(i, { qty: Number(v) || 1 })} hideControls placeholder="Qty" />
+                <NumberInput w={90} min={1} value={l.qty} onChange={(v) => update(i, { qty: Number(v) || 1 })} hideControls placeholder="Qty" rightSection={l.productId ? <Text size="xs" c="dimmed" pr={6}>{products.find((p) => p.id === l.productId)?.unit}</Text> : undefined} rightSectionWidth={l.productId ? 44 : undefined} />
                 <Text size="sm" className="tabular w-[84px] text-right" c={l.productId ? undefined : 'dimmed'}>
                   {l.productId ? money((products.find((p) => p.id === l.productId)?.unitPrice ?? 0) * l.qty) : '—'}
                 </Text>
@@ -166,7 +196,7 @@ export function NewInquiryDrawer({ opened, onClose, companyId: preset }: { opene
             ))}
             <Group justify="space-between">
               <Button variant="subtle" size="compact-xs" leftSection={<IconPlus size={12} />} onClick={() => setLines((ls) => [...ls, { productId: null, qty: 1 }])}>
-                Add product
+                Add {sale === 'services' ? 'service' : sale === 'project' ? 'line' : 'product or service'}
               </Button>
               <Text size="sm" fw={600} className="tabular">
                 Estimated {estimate ? money(estimate) : '—'}
@@ -174,7 +204,7 @@ export function NewInquiryDrawer({ opened, onClose, companyId: preset }: { opene
             </Group>
             <Textarea placeholder="Details: specs, delivery location, deadline, anything they said" value={details} onChange={(e) => setDetails(e.currentTarget.value)} minRows={2} autosize />
             <Group grow>
-              <TextInput label="Expected order date" value={expected} onChange={(e) => setExpected(e.currentTarget.value)} />
+              <TextInput label={sale === 'project' ? 'Wanted start' : sale === 'services' ? 'Wanted date' : 'Expected order date'} value={expected} onChange={(e) => setExpected(e.currentTarget.value)} />
               <div>
                 <Text size="sm" fw={500} mb={4}>
                   How it came in

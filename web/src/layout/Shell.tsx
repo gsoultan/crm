@@ -25,6 +25,7 @@ import {
   IconSpeakerphone,
   IconRoute,
   IconReportAnalytics,
+  IconClipboardList,
 } from '@tabler/icons-react'
 import { NavLink as RouterNavLink, Outlet, useNavigate } from 'react-router'
 import { companies, contacts, deals, fullName } from '../data/mock'
@@ -52,6 +53,7 @@ const nav: NavGroup[] = [
       { label: 'Partners', to: '/partners', icon: IconAffiliate },
       { label: 'Quotes', to: '/quotes', icon: IconFileDollar },
       { label: 'Orders', to: '/orders', icon: IconShoppingCart, badge: 1 },
+      { label: 'Projects', to: '/projects', icon: IconClipboardList },
       { label: 'Products', to: '/products', icon: IconPackage },
       { label: 'Sequences', to: '/sequences', icon: IconMailForward },
       { label: 'Forecast', to: '/forecast', icon: IconChartBar },

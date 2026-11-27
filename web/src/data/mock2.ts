@@ -5,7 +5,25 @@ import { customers, orders, type Order } from './mock'
 
 export type OrderLine = { productId: string; qty: number; unitPrice: number; discount: number }
 export type OrderEvent = { at: string; kind: 'confirmed' | 'delivered' | 'invoiced' | 'payment' | 'note' | 'overdue'; text: string; amount?: number; by?: string }
-export type OrderDetail = { orderId: string; dealId?: string; poNumber: string; lines: OrderLine[]; deliveryDate: string; deliveredAt?: string; terms: string; events: OrderEvent[]; paid: number }
+export type Milestone = { title: string; due: string; done: boolean; ownerId: string }
+export type OrderDetail = {
+  orderId: string
+  dealId?: string
+  poNumber: string
+  lines: OrderLine[]
+  deliveryDate: string
+  deliveredAt?: string
+  terms: string
+  events: OrderEvent[]
+  paid: number
+  milestones?: Milestone[] // service work
+  hours?: { sold: number; logged: number }
+  recurring?: { every: 'month' | 'quarter' | 'year'; amount: number; nextInvoice: string; invoiced: number; of: number; renewsAt: string }
+  project?: Project
+}
+export type Phase = { name: string; start: string; end: string; status: 'Done' | 'In progress' | 'Planned'; billing: number; invoiced: boolean }
+export type ChangeOrder = { title: string; amount: number; status: 'Approved' | 'Proposed' | 'Declined' }
+export type Project = { managerId: string; health: 'On track' | 'At risk' | 'Late'; budgetHours: number; loggedHours: number; phases: Phase[]; changeOrders: ChangeOrder[]; summary: string }
 
 export const orderDetails: Record<string, OrderDetail> = {
   o2: {
@@ -69,6 +87,108 @@ export const orderDetails: Record<string, OrderDetail> = {
   },
 }
 
+orderDetails.o15 = {
+  orderId: 'o15',
+  poNumber: 'PO-SE-0440',
+  lines: [{ productId: 'pr7', qty: 3, unitPrice: 1500, discount: 0 }, { productId: 'pr9', qty: 24, unitPrice: 150, discount: 0 }, { productId: 'pr6', qty: 4, unitPrice: 320, discount: 5 }],
+  deliveryDate: '2026-12-05',
+  terms: 'Net 30',
+  paid: 0,
+  hours: { sold: 24, logged: 6 },
+  milestones: [
+    { title: 'Kick-off and site survey', due: '2026-11-12', done: true, ownerId: 'u4' },
+    { title: 'Install Perth site', due: '2026-11-19', done: false, ownerId: 'u4' },
+    { title: 'Install Fremantle and Bunbury', due: '2026-11-28', done: false, ownerId: 'u4' },
+    { title: 'Handover and sign-off', due: '2026-12-05', done: false, ownerId: 'u4' },
+  ],
+  events: [
+    { at: '2026-11-06T10:00:00', kind: 'confirmed', text: 'Order confirmed from opportunity "Site rollout". PO-SE-0440 received.', by: 'u4' },
+    { at: '2026-11-12T16:30:00', kind: 'note', text: 'Site survey done at Perth, 6 hours logged. Fremantle needs a longer cable run; quoted as a change order.', by: 'u4' },
+  ],
+}
+orderDetails.o16 = {
+  orderId: 'o16',
+  poNumber: 'PO-KH-2231',
+  lines: [{ productId: 'pr8', qty: 12, unitPrice: 900, discount: 0 }],
+  deliveryDate: '2026-11-01',
+  deliveredAt: '2026-11-01',
+  terms: 'Net 14',
+  paid: 900,
+  recurring: { every: 'month', amount: 900, nextInvoice: '2026-12-01', invoiced: 2, of: 12, renewsAt: '2027-10-31' },
+  events: [
+    { at: '2026-10-20T09:00:00', kind: 'confirmed', text: 'Retainer agreed: 12 months, billed monthly. PO-KH-2231 received.', by: 'u3' },
+    { at: '2026-11-01T06:00:00', kind: 'delivered', text: 'Service started. Named engineer: Dion Pratama. SLA: 4-hour response.' },
+    { at: '2026-11-01T06:05:00', kind: 'invoiced', text: 'INV-2026-299 issued for November, due 15 Nov.', amount: 900 },
+    { at: '2026-11-08T11:00:00', kind: 'payment', text: 'November invoice paid.', amount: 900 },
+    { at: '2026-11-01T06:05:00', kind: 'note', text: 'Next invoice 1 Dec, raised automatically.' },
+  ],
+}
+
+orderDetails.o17 = {
+  orderId: 'o17',
+  dealId: 'd1',
+  poNumber: 'PO-NW-5470',
+  lines: [{ productId: 'pr2', qty: 1, unitPrice: 4500, discount: 0 }, { productId: 'pr9', qty: 380, unitPrice: 150, discount: 10 }, { productId: 'pr7', qty: 4, unitPrice: 1500, discount: 0 }, { productId: 'pr6', qty: 60, unitPrice: 290, discount: 0 }],
+  deliveryDate: '2027-02-27',
+  terms: 'Milestone billing, Net 30',
+  paid: 21500,
+  hours: { sold: 380, logged: 142 },
+  project: {
+    managerId: 'u1',
+    health: 'At risk',
+    budgetHours: 380,
+    loggedHours: 142,
+    summary: 'Replace the paper picking process at the Rotterdam hub with the mobile app and scanners. 4 phases, fixed price per phase, hours tracked against budget.',
+    phases: [
+      { name: 'Discovery and design', start: '2026-10-13', end: '2026-10-31', status: 'Done', billing: 21500, invoiced: true },
+      { name: 'Build and integration', start: '2026-11-03', end: '2026-12-12', status: 'In progress', billing: 30100, invoiced: false },
+      { name: 'Pilot, zone A', start: '2026-12-15', end: '2027-01-23', status: 'Planned', billing: 17200, invoiced: false },
+      { name: 'Rollout and handover', start: '2027-01-26', end: '2027-02-27', status: 'Planned', billing: 17200, invoiced: false },
+    ],
+    changeOrders: [
+      { title: 'Extra WMS integration (SAP connector)', amount: 9800, status: 'Approved' },
+      { title: 'Second pilot zone', amount: 6400, status: 'Proposed' },
+    ],
+  },
+  events: [
+    { at: '2026-10-10T09:00:00', kind: 'confirmed', text: 'Project confirmed from opportunity "Rotterdam hub rollout". Signed SOW and PO-NW-5470 received.', by: 'u1' },
+    { at: '2026-10-31T17:00:00', kind: 'note', text: 'Phase 1 signed off by Jonas Berg. Design document v1.2 accepted.', by: 'u1' },
+    { at: '2026-11-01T09:00:00', kind: 'invoiced', text: 'Milestone 1 invoiced: INV-2026-300, due 1 Dec.', amount: 21500 },
+    { at: '2026-11-05T14:00:00', kind: 'note', text: 'Change order approved: SAP connector, +$9,800, +40 hours. Phase 2 end moves to 12 Dec.', by: 'u1' },
+    { at: '2026-11-06T10:30:00', kind: 'payment', text: 'Milestone 1 paid early.', amount: 21500 },
+    { at: '2026-11-08T18:00:00', kind: 'overdue', text: 'Hours burn ahead of plan: 37% of budget used, 28% of work done. Flagged at risk.' },
+  ],
+}
+
+orderDetails.o18 = {
+  orderId: 'o18',
+  poNumber: 'PO-KH-2204',
+  lines: [{ productId: 'pr2', qty: 1, unitPrice: 4500, discount: 0 }, { productId: 'pr9', qty: 200, unitPrice: 150, discount: 0 }, { productId: 'pr5', qty: 6, unitPrice: 1200, discount: 0 }],
+  deliveryDate: '2027-01-16',
+  terms: 'Milestone billing, Net 30',
+  paid: 12000,
+  hours: { sold: 200, logged: 84 },
+  project: {
+    managerId: 'u3',
+    health: 'On track',
+    budgetHours: 200,
+    loggedHours: 84,
+    summary: 'Replace paper intake forms with tablets at 3 clinics. 3 phases, billed on sign-off.',
+    phases: [
+      { name: 'Design forms and workflow', start: '2026-09-23', end: '2026-10-10', status: 'Done', billing: 12000, invoiced: true },
+      { name: 'Pilot clinic', start: '2026-10-13', end: '2026-11-21', status: 'In progress', billing: 15000, invoiced: false },
+      { name: 'Roll out to 2 clinics and train', start: '2026-11-24', end: '2027-01-16', status: 'Planned', billing: 15000, invoiced: false },
+    ],
+    changeOrders: [],
+  },
+  events: [
+    { at: '2026-09-22T10:00:00', kind: 'confirmed', text: 'Project confirmed. Signed SOW and PO-KH-2204 received.', by: 'u3' },
+    { at: '2026-10-10T16:00:00', kind: 'note', text: 'Phase 1 signed off by Dr. Sari Wulandari.', by: 'u3' },
+    { at: '2026-10-02T09:00:00', kind: 'invoiced', text: 'Milestone 1 invoiced: INV-2026-288, due 1 Nov.', amount: 12000 },
+    { at: '2026-10-28T11:00:00', kind: 'payment', text: 'Milestone 1 paid.', amount: 12000 },
+  ],
+}
+
 export const orderDetail = (o: Order): OrderDetail =>
   orderDetails[o.id] ?? {
     orderId: o.id,
@@ -86,6 +206,13 @@ export const orderDetail = (o: Order): OrderDetail =>
   }
 
 export const orderSteps = ['Confirmed', 'Delivered', 'Invoiced', 'Paid'] as const
+/** Product, Service or Mixed, from the lines. Decides the wording: delivered vs completed, stock vs schedule. */
+export type OrderKind = 'Product' | 'Service' | 'Mixed' | 'Project'
+export const orderKind = (d: OrderDetail, kindOf: (productId: string) => 'Product' | 'Service'): OrderKind => {
+  if (d.project) return 'Project'
+  const kinds = new Set(d.lines.map((l) => kindOf(l.productId)))
+  return kinds.size > 1 ? 'Mixed' : kinds.has('Service') ? 'Service' : 'Product'
+}
 export const orderStepIndex = (s: Order['status']) => Math.max(0, orderSteps.indexOf(s as (typeof orderSteps)[number]))
 
 export const allOrders = orders
@@ -94,7 +221,7 @@ export const allOrders = orders
 
 export type CatalogItem = {
   productId: string
-  category: 'Licences' | 'Services' | 'Support' | 'Add-ons'
+  category: 'Licences' | 'Services' | 'Support' | 'Add-ons' | 'Hardware'
   description: string
   cost: number
   stock: number | null // null = not stocked (service)
@@ -110,13 +237,17 @@ export const catalog: CatalogItem[] = [
   { productId: 'pr3', category: 'Support', description: '4-hour response, named support engineer, quarterly health check.', cost: 900, stock: null, leadTimeDays: 1, active: true, sold12m: 31, tiers: [{ minQty: 1, price: 2400 }] },
   { productId: 'pr4', category: 'Add-ons', description: 'REST API, webhooks and 100k calls per day.', cost: 300, stock: null, leadTimeDays: 1, active: true, sold12m: 19, tiers: [{ minQty: 1, price: 1800 }] },
   { productId: 'pr5', category: 'Services', description: 'On-site or remote, up to 12 people.', cost: 650, stock: null, leadTimeDays: 7, active: true, sold12m: 44, tiers: [{ minQty: 1, price: 1200 }, { minQty: 3, price: 1050 }] },
+  { productId: 'pr6', category: 'Hardware', description: 'Rugged 2D scanner, paired to the mobile app. 2-year warranty.', cost: 190, stock: 42, leadTimeDays: 3, active: true, sold12m: 310, tiers: [{ minQty: 1, price: 320 }, { minQty: 25, price: 290 }] },
+  { productId: 'pr7', category: 'Services', description: 'Engineer on site: install, configure, test, train the local lead. One working day per site.', cost: 700, stock: null, leadTimeDays: 10, active: true, sold12m: 27, tiers: [{ minQty: 1, price: 1500 }, { minQty: 5, price: 1350 }] },
+  { productId: 'pr8', category: 'Support', description: 'Named engineer, monthly health check, 4-hour response, up to 10 hours of changes a month. 12-month term, billed monthly.', cost: 380, stock: null, leadTimeDays: 1, active: true, sold12m: 96, tiers: [{ minQty: 1, price: 900 }] },
+  { productId: 'pr9', category: 'Services', description: 'Consulting or custom work by the hour. Logged against the order.', cost: 70, stock: null, leadTimeDays: 1, active: true, sold12m: 612, tiers: [{ minQty: 1, price: 150 }, { minQty: 40, price: 135 }] },
 ]
 
 export type PriceBook = { id: string; name: string; currency: string; adjust: number; appliesTo: string; products: number; default?: boolean }
 export const priceBooks: PriceBook[] = [
-  { id: 'pb1', name: 'Standard', currency: 'USD', adjust: 0, appliesTo: 'Everyone', products: 5, default: true },
-  { id: 'pb2', name: 'Partner resale', currency: 'USD', adjust: -20, appliesTo: 'Reseller partners', products: 5 },
-  { id: 'pb3', name: 'Indonesia', currency: 'IDR', adjust: -8, appliesTo: 'Companies in Indonesia', products: 4 },
+  { id: 'pb1', name: 'Standard', currency: 'USD', adjust: 0, appliesTo: 'Everyone', products: 9, default: true },
+  { id: 'pb2', name: 'Partner resale', currency: 'USD', adjust: -20, appliesTo: 'Reseller partners', products: 9 },
+  { id: 'pb3', name: 'Indonesia', currency: 'IDR', adjust: -8, appliesTo: 'Companies in Indonesia', products: 8 },
   { id: 'pb4', name: 'Education', currency: 'USD', adjust: -25, appliesTo: 'Industry: Education', products: 3 },
 ]
 

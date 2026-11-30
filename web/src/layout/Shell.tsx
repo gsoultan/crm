@@ -54,7 +54,7 @@ const nav: NavGroup[] = [
       { label: 'Quotes', to: '/quotes', icon: IconFileDollar },
       { label: 'Orders', to: '/orders', icon: IconShoppingCart, badge: 1 },
       { label: 'Projects', to: '/projects', icon: IconClipboardList },
-      { label: 'Products', to: '/products', icon: IconPackage },
+      { label: 'Catalog', to: '/catalog', icon: IconPackage },
       { label: 'Sequences', to: '/sequences', icon: IconMailForward },
       { label: 'Forecast', to: '/forecast', icon: IconChartBar },
     ],

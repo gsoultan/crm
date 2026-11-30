@@ -19,7 +19,7 @@ export default function Products() {
   return (
     <>
       <PageHeader
-        title="Products"
+        title="Catalog"
         subtitle="What you sell: goods, work by the hour or day, retainers, project phases. One catalog, each item says how it is delivered and billed."
         actions={
           <>
@@ -27,7 +27,7 @@ export default function Products() {
               Import price list
             </Button>
             <Button leftSection={<IconPlus size={16} />} onClick={() => setAdding(true)}>
-              New product
+              New item
             </Button>
           </>
         }
@@ -44,7 +44,7 @@ export default function Products() {
           <Tabs value={tab} onChange={setTab}>
             <Tabs.List>
               <Tabs.Tab value="catalog" leftSection={<IconPackage size={14} />}>
-                Catalog
+                Items
               </Tabs.Tab>
               <Tabs.Tab value="books" leftSection={<IconBook2 size={14} />}>
                 Price books
@@ -208,7 +208,7 @@ export default function Products() {
       <Drawer opened={!!selected} onClose={() => setSelected(null)} position="right" size="md" title={selected ? productById(selected.productId).name : ''} padding="lg">
         {selected && <ProductPanel item={selected} />}
       </Drawer>
-      <Drawer opened={adding} onClose={() => setAdding(false)} position="right" size="md" title="New product" padding="lg">
+      <Drawer opened={adding} onClose={() => setAdding(false)} position="right" size="md" title="New item" padding="lg">
         <NewProduct onDone={() => setAdding(false)} />
       </Drawer>
     </>
@@ -286,7 +286,7 @@ function ProductPanel({ item }: { item: CatalogItem }) {
       <Switch label="Active. Can be added to quotes and inquiries" defaultChecked={item.active} />
       <Group justify="flex-end">
         <Button variant="default">Retire</Button>
-        <Button onClick={() => notifications.show({ message: 'Product saved', color: 'spruce' })}>Save</Button>
+        <Button onClick={() => notifications.show({ message: 'Item saved', color: 'spruce' })}>Save</Button>
       </Group>
     </Stack>
   )
@@ -328,10 +328,10 @@ function NewProduct({ onDone }: { onDone: () => void }) {
         <Button
           onClick={() => {
             onDone()
-            notifications.show({ message: 'Product created and added to 4 price books', color: 'spruce' })
+            notifications.show({ message: 'Item created and added to 4 price books', color: 'spruce' })
           }}
         >
-          Create product
+          Create item
         </Button>
       </Group>
     </Stack>

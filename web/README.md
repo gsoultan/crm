@@ -28,7 +28,7 @@ npm run build      # type-check + production build
 | Sales | `/forecast` | Won, commit and best case against quota, by month and by rep |
 | Sales | `/orders`, `/orders/:id` | Confirmed orders from Order confirmed to Paid: lines, delivery, invoice, payments as events; record a payment |
 | Sales | `/projects` | Portfolio of project orders: phases, hours against budget, billed vs value, next milestone, health |
-| Sales | `/products` | Catalog of products and services (kind, billing, unit, stock or booking lead time), volume tiers, margin; price books per partner, region or industry |
+| Sales | `/catalog` | Catalog of products and services (kind, billing, unit, stock or booking lead time), volume tiers, margin; price books per partner, region or industry |
 | Sales | `/sequences` | Rep follow-up cadences (email, call, task, LinkedIn) that stop on reply; enrolled people |
 | Core | `/customers/individuals` | B2C side of Customers: a person is the account, with orders, channel and consent |
 | Core | `/reports` | Dashboards built from blocks (number, bars, line, donut, funnel, table) and a report library |

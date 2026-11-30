@@ -58,6 +58,7 @@ export default function App() {
               <Route path="orders" element={<Orders />} />
               <Route path="orders/:id" element={<Orders />} />
               <Route path="projects" element={<Projects />} />
+              <Route path="catalog" element={<Products />} />
               <Route path="products" element={<Products />} />
               <Route path="sequences" element={<Sequences />} />
               <Route path="forms" element={<Forms />} />
